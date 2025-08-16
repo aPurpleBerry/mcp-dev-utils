@@ -1,21 +1,57 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { z } from "zod";
 
-// 导入工具模块
-import { textTools } from "./tools/text.js";
-import { colorTools } from "./tools/color.js";
-
-// 创建 MCP Server
+// 创建 MCP 服务
 const server = new McpServer({
-  name: "mcp-tools",
+  name: "mcp-text-tools",
   version: "1.0.0"
 });
 
-// 注册工具（不要传第四个参数）
-[...textTools, ...colorTools].forEach(tool => {
-  server.tool(tool.name, tool.inputSchema, tool.execute);
-});
+// 工具：命名风格转换
+server.tool(
+  "convertCase",
+  {
+    text: z.string(),
+    style: z.enum(["camel", "kebab", "snake"]),
+  },
+  async ({ text, style }) => {
+    let result = "";
 
-// 启动 MCP
+    function toCamel(str) {
+      return str
+        .replace(/[-_](.)/g, (_, c) => c.toUpperCase())
+        .replace(/^(.)/, (c) => c.toLowerCase());
+    }
+
+    function toKebab(str) {
+      return str
+        .replace(/([a-z])([A-Z])/g, "$1-$2")
+        .replace(/_/g, "-")
+        .toLowerCase();
+    }
+
+    function toSnake(str) {
+      return str
+        .replace(/([a-z])([A-Z])/g, "$1_$2")
+        .replace(/-/g, "_")
+        .toLowerCase();
+    }
+
+    if (style === "camel") {
+      result = toCamel(text);
+    } else if (style === "kebab") {
+      result = toKebab(text);
+    } else if (style === "snake") {
+      result = toSnake(text);
+    }
+
+    return {
+      content: [{ type: "text", text: result }]
+    };
+  }
+);
+
+// 启动服务
 const transport = new StdioServerTransport();
 await server.connect(transport);

@@ -1,8 +1,8 @@
 # mcp-dev-utils
 
-A collection of simple MCP tools for text and color processing.
+A collection of simple MCP tools for text processing.
 
-基于 **MCP 协议** 的开发者工具集合，提供文本和颜色处理功能，方便在开发中快速处理常见任务。
+基于 **MCP 协议** 的开发者工具集合，提供文本处理功能，方便在开发中快速处理常见任务。
 
 ---
 
@@ -13,10 +13,6 @@ A collection of simple MCP tools for text and color processing.
   - camelCase ↔ kebab-case
   - camelCase ↔ snake_case
   - kebab-case ↔ snake_case
-
-### 2. Color Tools
-- **rgbToHex**: Convert RGB values to hexadecimal color string.
-  - Example: `rgb(249, 249, 249)` → `#f9f9f9`
 
 ---
 
